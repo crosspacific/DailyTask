@@ -42,6 +42,7 @@ import com.pengxh.daily.app.utils.ChinaHolidayManager
 import com.pengxh.daily.app.utils.Constant
 import com.pengxh.daily.app.utils.CustomWorkdayManager
 import com.pengxh.daily.app.utils.DailyTask
+import com.pengxh.daily.app.utils.FloatingWindowController
 import com.pengxh.daily.app.utils.GestureController
 import com.pengxh.daily.app.utils.Key
 import com.pengxh.daily.app.utils.LogFileManager
@@ -104,7 +105,13 @@ class MainActivity : KotlinBaseActivity<ActivityMainBinding>() {
 
         ViewCompat.setOnApplyWindowInsetsListener(binding.toolbar) { view, insets ->
             val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            view.setPadding(view.paddingLeft, systemBars.top, view.paddingRight, systemBars.bottom)
+            view.setPadding(view.paddingLeft, systemBars.top, view.paddingRight, 0)
+            insets
+        }
+
+        ViewCompat.setOnApplyWindowInsetsListener(binding.recyclerView) { view, insets ->
+            val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+            view.setPadding(view.paddingLeft, 0, view.paddingRight, systemBars.bottom)
             insets
         }
 
@@ -174,7 +181,7 @@ class MainActivity : KotlinBaseActivity<ActivityMainBinding>() {
                     showActionSheet(R.layout.sheet_add_task) { view, dialog ->
                         val timePicker = view.findViewById<TimeWheelLayout>(R.id.timePicker)
                         view.findViewById<MaterialButton>(R.id.confirmButton).setOnClickListener {
-                            val time = String.Companion.format(
+                            val time = String.format(
                                 Locale.CHINA, "%02d:%02d:%02d",
                                 timePicker.selectedHour,
                                 timePicker.selectedMinute,
@@ -565,7 +572,7 @@ class MainActivity : KotlinBaseActivity<ActivityMainBinding>() {
             val timePicker = view.findViewById<TimeWheelLayout>(R.id.timePicker)
             timePicker.setDefaultValue(item.time.toTimeEntity())
             view.findViewById<MaterialButton>(R.id.confirmButton).setOnClickListener {
-                val time = String.Companion.format(
+                val time = String.format(
                     Locale.CHINA, "%02d:%02d:%02d",
                     timePicker.selectedHour,
                     timePicker.selectedMinute,
@@ -626,9 +633,15 @@ class MainActivity : KotlinBaseActivity<ActivityMainBinding>() {
             maskViewController.hideSystemBars()
             if (!maskViewController.isMaskVisible()) {
                 maskViewController.showMaskView()
+            } else {
+                FloatingWindowController.hide()
             }
-        } else if (maskViewController.isMaskVisible()) {
-            maskViewController.hideMaskView()
+        } else {
+            if (maskViewController.isMaskVisible()) {
+                maskViewController.hideMaskView()
+            } else {
+                FloatingWindowController.show()
+            }
         }
     }
 
